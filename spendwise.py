@@ -1,9 +1,35 @@
 import datetime
 import math
+import json
+from pathlib import Path
+
 expenses = []
 
+def corrupted_file():
+    original = Path("expenses.json")
+    stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+    backup = original.with_name(f"{original.stem}-{stamp}.json.bak")
+    original.replace(backup)
+    print(f"The original file has been corrupted, it is now a .bak file in {backup}")
+    print("A new file will be used to save from this current process")
 
-count = 0
+
+try:
+    with open("expenses.json", 'r') as f:
+        data = json.load(f)
+    if not isinstance(data, list):
+        corrupted_file()   
+    else:
+        expenses = data
+except FileNotFoundError:
+    pass
+except json.JSONDecodeError:
+    corrupted_file()
+    
+    
+  
+
+count = len(expenses)
 while True:
     print("1) Add  2) Show list  3) Quit")
     choice = input("> ")
@@ -44,6 +70,8 @@ while True:
             }
         
         expenses.append(new_input)
+        with open("expenses.json", "w") as f:
+            json.dump(expenses, f)
         
         count += 1
     
@@ -52,7 +80,7 @@ while True:
             print("The list is currently empty")
         else:
             print("-" * 55)
-            print(f"{'ID':<5} {'Date':<13} {'Amount':<8.2f} {'Category':<12} {'Note':<20}")
+            print(f"{'ID':<5} {'Date':<13} {'Amount':<8} {'Category':<12} {'Note':<20}")
             print("-" * 55)
             for exp in expenses:
                 print(f"{exp['id']:<5} {exp['date']:<13} {exp['amount']:<8.2f} {exp['category']:<12} {exp['note']:<20}")
