@@ -15,11 +15,9 @@ while True:
                 if amount<=0:
                     print("You must enter a positive value")
                     continue
-                elif math.isnan(amount):
-                    print("Cannot be NaN")
+                elif math.isnan(amount) or math.isinf(amount):
+                    print("Cannot be NaN or inf")
                     continue
-                elif math.isinf(amount):
-                    print('Cannot be inf')
                 else:
                     break
             except ValueError:
@@ -54,10 +52,10 @@ while True:
             print("The list is currently empty")
         else:
             print("-" * 55)
-            print(f"{'ID':<5} {'Date':<13} {'Amount':<8} {'Category':<12} {'Note':<20}")
+            print(f"{'ID':<5} {'Date':<13} {'Amount':<8.2f} {'Category':<12} {'Note':<20}")
             print("-" * 55)
             for exp in expenses:
-                print(f"{exp['id']:<5} {exp['date']:<13} {exp['amount']:<8} {exp['category']:<12} {exp['note']:<20}")
+                print(f"{exp['id']:<5} {exp['date']:<13} {exp['amount']:<8.2f} {exp['category']:<12} {exp['note']:<20}")
             print("-" * 55)
             
     
