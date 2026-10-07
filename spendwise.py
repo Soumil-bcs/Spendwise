@@ -15,9 +15,11 @@ while True:
                 if amount<=0:
                     print("You must enter a positive value")
                     continue
-                elif math.isnan():
+                elif math.isnan(amount):
                     print("Cannot be NaN")
                     continue
+                elif math.isinf(amount):
+                    print('Cannot be inf')
                 else:
                     break
             except ValueError:
@@ -28,7 +30,6 @@ while True:
             if not category:
                 print("Please enter something")
             else:
-                date = datetime.date.today()
                 break
         
         
@@ -38,7 +39,7 @@ while True:
         
         new_input = {
             "id": count+1,
-            "date": date.isoformat(),
+            "date": datetime.date.today().isoformat(),
             "amount": amount,
             "category": category,
             "note": special_note 
@@ -52,12 +53,12 @@ while True:
         if not expenses:
             print("The list is currently empty")
         else:
-            print("-"*20)
-            for index, user in enumerate(expenses):
-                for key, value in user.items():
-                    print(f" {key.capitalize()}: {value}")
-                print("-"*20)
-                
+            print("-" * 55)
+            print(f"{'ID':<5} {'Date':<13} {'Amount':<8} {'Category':<12} {'Note':<20}")
+            print("-" * 55)
+            for exp in expenses:
+                print(f"{exp['id']:<5} {exp['date']:<13} {exp['amount']:<8} {exp['category']:<12} {exp['note']:<20}")
+            print("-" * 55)
             
     
     elif choice == "3":
