@@ -4,30 +4,30 @@ Work top to bottom. For each milestone: open a GitHub Issue, branch (`git switch
 Rule: you write the code. Ask for hints and reviews, not solutions.
 
 ## Milestone 1: Make it work (one file, `spendwise.py`)
-- [ ] Menu loop: `1) Add  2) List  3) Quit`
-- [ ] Each expense is a dict: `id`, `amount`, `category`, `note`, `date`
-- [ ] Date comes from `datetime.date.today()`
-- [ ] Every bad-input case below is handled
-- [ ] List prints a neat table
-- [ ] Done when: 3 expenses added and listed. Commit.
+- [x] Menu loop: `1) Add  2) List  3) Quit`
+- [x] Each expense is a dict: `id`, `amount`, `category`, `note`, `date`
+- [x] Date comes from `datetime.date.today()`
+- [x] Every bad-input case below is handled
+- [x] List prints a neat table
+- [x] Done when: 3 expenses added and listed. Commit.
 
 ### Design worksheet (fill in BEFORE coding)
 | User does this | What should happen? |
 |---|---|
-| Amount: `abc` | |
-| Amount: `-5` | |
-| Amount: `0` | |
-| Amount: empty | |
-| Category: empty | |
-| Menu choice: `9` | |
-| List with no expenses | |
+| Amount: `abc` |valueerror, ask for input again|
+| Amount: `-5` |value cannot be negative, ask again |
+| Amount: `0` |value has to be positive, ask again |
+| Amount: empty |valueerror, ask again |
+| Category: empty |error, asks again |
+| Menu choice: `9` |please input a valid menu number |
+| List with no expenses |prints message that list is empty |
 
 ## Milestone 2: Make it remember (JSON)
-- [ ] Save to `expenses.json`, load on startup
-- [ ] Missing file (first run) handled
-- [ ] Corrupted file handled
-- [ ] Uses `with open(...)`
-- [ ] Decision written down: save on every add, or only on quit? Why?
+- [x] Save to `expenses.json`, load on startup
+- [x] Missing file (first run) handled
+- [x] Corrupted file handled
+- [x] Uses `with open(...)`
+- [x] Decision written down: save on every add, or only on quit? Why?(on every add because if the system crashes progress isnt lost)
 
 ## Milestone 3: Make it clean (package)
 - [ ] `spendwise/` package: `models.py`, `storage.py`, `reports.py`, `cli.py`
