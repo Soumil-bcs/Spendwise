@@ -1,16 +1,33 @@
 import datetime
 import math
 import json
+from pathlib import Path
+
 expenses = []
+
+def corrupted_file():
+    original = Path("expenses.json")
+    stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+    backup = original.with_name(f"{original.stem}-{stamp}.json.bak")
+    original.replace(backup)
+    print(f"The original file has been corrupted, it is now a .bak file in {backup}")
+    print("A new file will be used to save from this current process")
+
 
 try:
     with open("expenses.json", 'r') as f:
-        expenses = json.load(f)
+        data = json.load(f)
+    if not isinstance(data, list):
+        corrupted_file()   
+    else:
+        expenses = data
 except FileNotFoundError:
     pass
+except json.JSONDecodeError:
+    corrupted_file()
     
-
-
+    
+  
 
 count = len(expenses)
 while True:
