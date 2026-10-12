@@ -30,10 +30,10 @@ Rule: you write the code. Ask for hints and reviews, not solutions.
 - [x] Decision written down: save on every add, or only on quit? Why?(on every add because if the system crashes progress isnt lost)
 
 ## Milestone 3: Make it clean (package)
-- [ ] `spendwise/` package: `models.py`, `storage.py`, `reports.py`, `cli.py`
-- [ ] `Expense` dataclass
-- [ ] No `print()` / `input()` outside `cli.py`
-- [ ] Type hints on every function
+- [x] `spendwise/` package: `models.py`, `storage.py`, `reports.py`, `cli.py`
+- [x] `Expense` dataclass
+- [x] No `print()` / `input()` outside `cli.py`
+- [x] Type hints on every function
 
 ## Milestone 4: Tests
 - [ ] `pip install pytest`, create `tests/`
