@@ -26,7 +26,7 @@ def load_expenses(path: Path) -> list[Expense]:
         
         
       
-def save_expenses(expenses: list[Expense], path=Path('expenses.json')) -> None:
+def save_expenses(expenses: list[Expense], path: Path=Path('expenses.json')) -> None:
     new_list = [asdict(expense) for expense in expenses]
     with open(path, 'w') as f:
         json.dump(new_list, f) 
