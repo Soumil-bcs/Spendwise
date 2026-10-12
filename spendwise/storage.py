@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 import datetime
-from spendwise.models import Expense
+from models import Expense
 from dataclasses import asdict
 
 class CorruptFileError(Exception):

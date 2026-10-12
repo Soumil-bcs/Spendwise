@@ -1,5 +1,17 @@
 from pathlib import Path
 from spendwise.storage import load_expenses, save_expenses, CorruptFileError
+from spendwise.models import Expense
+
+def print_table(expenses: list[Expense]) -> None:
+    if not expenses:
+        print("The list is currently empty")
+    else:
+        print("-" * 55)
+        print(f"{'ID':<5} {'Date':<13} {'Amount':<8} {'Category':<12} {'Note':<20}")
+        print("-" * 55)
+        for exp in expenses:
+            print(f"{exp.id:<5} {exp.date:<13} {exp.amount:<8.2f} {exp.category:<12} {exp.note:<20}")
+        print("-" * 55)
 
 
 def main() -> None:
@@ -17,7 +29,7 @@ def main() -> None:
         if choice == "1":
             pass
         elif choice == "2":
-            pass
+            print_table(expenses)
         elif choice == "3":
             break
         else:
