@@ -4,7 +4,7 @@ import datetime
 from spendwise.models import Expense
 from dataclasses import asdict
 
-class LoadingError(Exception):
+class CorruptFileError(Exception):
     pass
 
 def load_expenses(path: Path) -> list[Expense]:
@@ -20,13 +20,13 @@ def load_expenses(path: Path) -> list[Expense]:
         stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
         backup = path.with_name(f"{path.stem}-{stamp}.json.bak")
         path.replace(backup)
-        raise LoadingError
+        raise CorruptFileError(backup)
      
 
         
         
       
-def save_expenses(expenses: list[Expense], path=Path('expenses.json')):
+def save_expenses(expenses: list[Expense], path=Path('expenses.json')) -> None:
     new_list = [asdict(expense) for expense in expenses]
     with open(path, 'w') as f:
         json.dump(new_list, f) 
