@@ -1,0 +1,40 @@
+import json
+from pathlib import Path
+import datetime
+from spendwise.models import Expense
+from dataclasses import asdict
+
+class LoadingError(Exception):
+    pass
+
+def load_expenses(path: Path) -> list[Expense]:
+    if not path.exists():
+        return []
+    try:
+        with open(path) as f:
+            data = json.load(f)
+            if not isinstance(data, list):
+                raise ValueError("Not a list")
+            return [Expense(**item) for item in data]
+    except (json.JSONDecodeError, ValueError, TypeError):
+        stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+        backup = path.with_name(f"{path.stem}-{stamp}.json.bak")
+        path.replace(backup)
+        raise LoadingError
+     
+
+        
+        
+      
+def save_expenses(expenses: list[Expense], path=Path('expenses.json')):
+    new_list = [asdict(expense) for expense in expenses]
+    with open(path, 'w') as f:
+        json.dump(new_list, f) 
+     
+
+
+
+
+
+
+    
