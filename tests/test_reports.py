@@ -1,3 +1,4 @@
+
 from spendwise.reports import total_for_month, total_by_category
 from spendwise.models import Expense
 
@@ -16,6 +17,9 @@ def test_total_for_month_double():
 def test_total_for_month_diff_date():
     assert total_for_month([make(15.0, date="2025-10-23"), make(10.0, date="2026-10-22")], "2026-10") == 10.0
 
+def test_total_for_month_diff_dates():
+    assert total_for_month([make(15.0, date="2025-10-23"), make(10.0, date="2026-11-22")], "2026-10") == 0.0
+
 def test_total_by_category_empty():
     assert total_by_category([]) == {}
 
@@ -24,4 +28,3 @@ def test_total_by_category_double():
 
 def test_total_by_category_separate():
     assert total_by_category([make(15.0), make(20.0, "borrowed")]) == {'food': 15.0, 'borrowed': 20.0}
-    
