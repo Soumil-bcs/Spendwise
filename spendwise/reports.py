@@ -1,4 +1,5 @@
 from spendwise.models import Expense
+import calendar
 
 def total_by_category(expenses: list[Expense]) -> dict[str, float]:
     totals = {}
@@ -12,3 +13,10 @@ def total_for_month(expenses: list[Expense], month: str) -> float:
         if expense.date.startswith(month):
             total += expense.amount
     return total
+
+def average_per_day(expenses: list[Expense], month: str) -> float:
+    month_total = total_for_month(expenses, month)
+    y, m = month.split("-")
+    year, mon = int(y), int(m)
+    _, days = calendar.monthrange(year, mon)
+    return month_total/days
