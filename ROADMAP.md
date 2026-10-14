@@ -36,11 +36,11 @@ Rule: you write the code. Ask for hints and reviews, not solutions.
 - [x] Type hints on every function
 
 ## Milestone 4: Tests
-- [ ] `pip install pytest`, create `tests/`
-- [ ] Tests for `reports.py` (empty, one item, mixed months)
-- [ ] Tests for `storage.py` using `tmp_path`
-- [ ] One feature written test-first
-- [ ] 10+ tests passing
+- [x] `pip install pytest`, create `tests/`
+- [x] Tests for `reports.py` (empty, one item, mixed months)
+- [x] Tests for `storage.py` using `tmp_path`
+- [x] One feature written test-first
+- [x] 10+ tests passing
 
 ## Milestone 5: argparse CLI
 - [ ] Subcommands: `add`, `list`, `summary`, `delete`, `budget`
