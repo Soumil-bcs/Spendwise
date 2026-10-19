@@ -1,14 +1,14 @@
-from spendwise.reports import total_for_month, total_by_category, average_per_day, filter_expenses
+from spendwise.reports import total_for_month, total_by_category, average_per_day, filter_expenses, next_id
 from spendwise.models import Expense
 import pytest
 
-def make(amount, category="food", date="2026-10-08"):
+def make( amount, category="food", date="2026-10-08"):
     return Expense(1, date, amount, category, "")
 
 def sample():
     return [
         make(10.0, "food", "2026-10-05"),
-        make(20.0, "transport", "2026-10-12"),
+        make(20.0,  "transport", "2026-10-12"),
         make(30.0, "food", "2026-11-02"),
     ]
 def test_total_for_month_empty():
@@ -75,3 +75,17 @@ def test_filter_no_match():
 def test_filter_empty_list():
     result = filter_expenses([], category = 'food')
     assert not result
+
+def test_next_id_empty():
+    assert next_id([]) == 1
+
+def test_next_id_until_three():
+    assert next_id([
+    Expense(1, "2026-10-01", 5.0, "food", ""),
+    Expense(2, "2026-10-02", 6.0, "food", ""),
+    Expense(3, "2026-10-03", 7.0, "food", ""),]) == 4
+
+def test_next_id_until_three_no_two():
+    assert next_id([
+    Expense(1, "2026-10-01", 5.0, "food", ""),
+    Expense(3, "2026-10-03", 7.0, "food", ""),]) == 4

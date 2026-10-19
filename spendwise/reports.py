@@ -31,3 +31,7 @@ def filter_expenses(expenses: list[Expense], category: str | None = None,
             continue
         result.append(expense)
     return result
+
+def next_id(expenses: list[Expense]) -> int:
+    highest = max((expense.id for expense in expenses), default=0) + 1
+    return highest
