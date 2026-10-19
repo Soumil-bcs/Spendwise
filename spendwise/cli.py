@@ -2,19 +2,11 @@ import argparse
 from pathlib import Path
 from spendwise.storage import load_expenses, save_expenses, CorruptFileError
 from spendwise.models import Expense
-from spendwise.reports import filter_expenses
+from spendwise.reports import filter_expenses, next_id, total_by_category, total_for_month
 from math import isnan, isinf
 import datetime
 
 
-def build_parser():
-        parser = argparse.ArgumentParser(prog='spendwise')
-        sub = parser.add_subparsers(dest="command", required=True)
-
-        p = sub.add_parser("list", help="show all expenses")
-        p.add_argument("--category") 
-        p.add_argument("--month")
-        return parser, p
 
 
 
@@ -57,11 +49,50 @@ def add_category() -> str:
         else:
             return category
 
+def amount_arg(value) -> float:
+    try:
+        value = float(value)
+        if value <= 0:
+            raise argparse.ArgumentTypeError("Please insert a positive number")
+        if isinf(value) or isnan(value):
+            raise argparse.ArgumentTypeError("Value cannot be inf or NaN!")
+        return value
+    except ValueError:
+        raise argparse.ArgumentTypeError("Please insert a number!")
+    
+def category_arg(value: str) -> str:
+    value = value.strip()
+    if value == "":
+        raise argparse.ArgumentTypeError("Please enter a category!")
+    return value
+
+def month_arg(value: str) -> str:
+    try:
+        datetime.datetime.strptime(value, "%Y-%m")
+    except ValueError:
+        raise argparse.ArgumentTypeError("Please enter a valid date!")
+    return str(value)
+
+
+def build_parser() -> argparse.ArgumentParser:
+        parser = argparse.ArgumentParser(prog='spendwise')
+        sub = parser.add_subparsers(dest="command", required=True)
+
+        a = sub.add_parser("add", help="add an expense")
+        a.add_argument("amount", type=amount_arg)
+        a.add_argument("category", type=category_arg)
+        a.add_argument("note", nargs="?", default="")
+        p = sub.add_parser("list", help="show all expenses")
+        p.add_argument("--category") 
+        p.add_argument("--month", type=month_arg)
+        s = sub.add_parser("summary", help="summarise budget spent for the month given")
+        s.add_argument("--month", default=datetime.date.today().strftime('%Y-%m'), type=month_arg)
+        return parser   
 
 
 def main() -> None:
     path = Path("expenses.json")
-    parser, p = build_parser()
+    parser = build_parser()
     args = parser.parse_args()
     try:
         expenses = load_expenses(path)
@@ -74,13 +105,42 @@ def main() -> None:
         shown = filter_expenses(expenses, args.category, args.month)
         return print_table(shown)
     
+    if args.command == 'add':
+        new_expense = Expense(
+            id = next_id(expenses),
+            date = datetime.date.today().isoformat(),
+            amount = args.amount,
+            category = args.category,
+            note = args.note,
+        )
+        expenses.append(new_expense)
+        save_expenses(expenses, path)
+        print(f"Added expense #{new_expense.id}: ${new_expense.amount:.2f} ({new_expense.category}) on {new_expense.date}")
+        return
+
+    if args.command == 'summary':    
+        month = args.month
+        month_exp = filter_expenses(expenses, month=month)
+        if not month_exp:
+            print("There are no logs for this month.")
+            return
+        for category, total in total_by_category(month_exp).items():
+            print(f"{category:<12} ${total:>8.2f}")
+        print(f"{'Total':<12} ${total_for_month(month_exp, month):>8.2f}")
+        return
+        
+         
+        
+        
+
+    
     while True:
         print("1) Add expense  2) Show list  3) Quit")
         choice = input("> ")
         
         if choice == "1":
             new_expense = Expense(
-                id = len(expenses) + 1,
+                id = next_id(expenses),
                 date = datetime.date.today().isoformat(),
                 amount = add_amount(),
                 category = add_category(),
