@@ -1,10 +1,16 @@
-from spendwise.reports import total_for_month, total_by_category, average_per_day
+from spendwise.reports import total_for_month, total_by_category, average_per_day, filter_expenses
 from spendwise.models import Expense
 import pytest
 
 def make(amount, category="food", date="2026-10-08"):
     return Expense(1, date, amount, category, "")
 
+def sample():
+    return [
+        make(10.0, "food", "2026-10-05"),
+        make(20.0, "transport", "2026-10-12"),
+        make(30.0, "food", "2026-11-02"),
+    ]
 def test_total_for_month_empty():
     assert total_for_month([], "2026-10") == 0.0
 
@@ -40,3 +46,32 @@ def test_average_per_day_ignores_other_months():
 
 def test_average_per_day_february():
     assert average_per_day([make(15.0, date="2026-02-03")], "2026-02") == pytest.approx(15.0/28)
+
+def test_filter_by_category():
+    result = filter_expenses(sample(), category = "food")
+    assert len(result) == 2 
+    assert result[0].amount == 10.0
+    assert result[1].amount == 30.0
+
+def test_filter_no_filters():
+    result = filter_expenses(sample())
+    assert len(result) == 3
+
+def test_filter_by_month():
+    result = filter_expenses(sample(), month = "2026-10")
+    assert len(result) == 2
+    assert result[0].amount == 10.0
+    assert result[1].amount == 20.0
+
+def test_filter_by_category_and_month():
+    result = filter_expenses(sample(), category ="food", month = "2026-10")
+    assert len(result) == 1
+    assert result[0].amount == 10.0
+
+def test_filter_no_match():
+    result = filter_expenses(sample(), category = 'rent')
+    assert not result
+
+def test_filter_empty_list():
+    result = filter_expenses([], category = 'food')
+    assert not result

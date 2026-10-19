@@ -1,8 +1,21 @@
+import argparse
 from pathlib import Path
 from spendwise.storage import load_expenses, save_expenses, CorruptFileError
 from spendwise.models import Expense
+from spendwise.reports import filter_expenses
 from math import isnan, isinf
 import datetime
+
+
+def build_parser():
+        parser = argparse.ArgumentParser(prog='spendwise')
+        sub = parser.add_subparsers(dest="command", required=True)
+
+        p = sub.add_parser("list", help="show all expenses")
+        p.add_argument("--category") 
+        p.add_argument("--month")
+        return parser, p
+
 
 
 def print_table(expenses: list[Expense]) -> None:
@@ -48,12 +61,18 @@ def add_category() -> str:
 
 def main() -> None:
     path = Path("expenses.json")
+    parser, p = build_parser()
+    args = parser.parse_args()
     try:
         expenses = load_expenses(path)
     except CorruptFileError as e:
         print("Your save file has been corrupted, converting it into backup located at", e.args[0]) 
         print("A new file with the same name will be created for storage")
         expenses = []
+    
+    if args.command == 'list':
+        shown = filter_expenses(expenses, args.category, args.month)
+        return print_table(shown)
     
     while True:
         print("1) Add expense  2) Show list  3) Quit")
@@ -79,6 +98,10 @@ def main() -> None:
         
         else:
             print("Please pick 1, 2, or 3")
+    
+    
+        
+        
 
 if __name__ == "__main__":
     main()

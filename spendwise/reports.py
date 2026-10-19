@@ -20,3 +20,14 @@ def average_per_day(expenses: list[Expense], month: str) -> float:
     year, mon = int(y), int(m)
     _, days = calendar.monthrange(year, mon)
     return month_total/days
+
+def filter_expenses(expenses: list[Expense], category: str | None = None,
+                 month: str | None = None) -> list[Expense]:
+    result = []
+    for expense in expenses:
+        if category is not None and expense.category != category:
+            continue
+        if month is not None and not expense.date.startswith(month):
+            continue
+        result.append(expense)
+    return result
