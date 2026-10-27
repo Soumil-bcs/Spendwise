@@ -1,6 +1,6 @@
 import argparse
 from pathlib import Path
-from spendwise.storage import load_expenses, save_expenses, CorruptFileError
+from spendwise.storage import load_expenses, save_expenses, save_budget, load_budget, CorruptFileError
 from spendwise.models import Expense
 from spendwise.reports import filter_expenses, next_id, total_by_category, total_for_month, deletion
 from math import isnan, isinf
@@ -98,6 +98,8 @@ def build_parser() -> argparse.ArgumentParser:
         s.add_argument("--month", default=datetime.date.today().strftime('%Y-%m'), type=month_arg)
         d = sub.add_parser("delete", help="delete an expense")
         d.add_argument("id", type= id_arg)
+        b = sub.add_parser("budget", help="add a monthly budget")
+        b.add_argument("amount", type=amount_arg, help="add a monthly budget")
         return parser   
 
 
@@ -152,7 +154,12 @@ def main() -> None:
             sys.exit(1)
 
 
-        
+    if args.command == 'budget':
+        amount = args.amount
+        save_budget(amount)
+        print(f"Monthly budget set to ${amount}")
+        return
+
          
         
         

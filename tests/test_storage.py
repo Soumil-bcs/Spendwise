@@ -1,6 +1,7 @@
-from spendwise.storage import save_expenses, load_expenses, CorruptFileError
+from spendwise.storage import save_expenses, load_expenses, save_budget, load_budget, CorruptFileError
 from spendwise.models import Expense
 import pytest
+import json
 
 def test_save_then_load_round_trip(tmp_path):
     p = tmp_path / "expenses.json"
@@ -34,3 +35,46 @@ def test_corrupt_file_is_backed_up(tmp_path):
     assert len(bak_files) == 1
     assert not p.exists()
     assert bak_files[0].read_text() == "[1,3"
+
+def test_save_and_load_budget(tmp_path):
+    p = tmp_path / "budget.json"
+    save_budget(200.0, p)
+    loaded = load_budget(p)
+    assert loaded == 200.0
+
+def test_load_nonexisting_budget_file(tmp_path):
+    p = tmp_path / "budget.json"
+    assert load_budget(p) is None
+
+def test_save_budget_twice(tmp_path):
+    p = tmp_path / "budget.json"
+    save_budget(100.0, p)
+    save_budget(200.0, p)
+    assert load_budget(p) == 200.0
+
+def test_load_corrupted_budgetjson(tmp_path):
+    p = tmp_path / "budget.json"
+    p.write_text("{abc")
+    with pytest.raises(CorruptFileError):
+        load_budget(p)
+
+def test_empty_dict(tmp_path):
+    p = tmp_path / "budget.json"
+    p.write_text("{}")
+    with pytest.raises(CorruptFileError):
+        load_budget(p)
+
+def test_wrong_key(tmp_path):
+    p = tmp_path / "budget.json"
+    budget = {"expenses": 200.0}
+    p.write_text(json.dumps(budget))
+    with pytest.raises(CorruptFileError):
+        load_budget(p)
+
+def test_wrong_value_type(tmp_path):
+    p = tmp_path / "budget.json"
+    budget = {"budget": "abc"}
+    p.write_text(json.dumps(budget))
+    with pytest.raises(CorruptFileError):
+        load_budget(p)
+

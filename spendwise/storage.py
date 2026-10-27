@@ -31,8 +31,28 @@ def save_expenses(expenses: list[Expense], path: Path=Path('expenses.json')) -> 
     with open(path, 'w') as f:
         json.dump(new_list, f) 
      
+def save_budget(amount: float, path: Path = Path("budget.json")) -> None:
+    budget = {"budget": amount}
+    with open(path, 'w') as f:
+        json.dump(budget, f)
 
-
+def load_budget(path: Path = Path("budget.json")) -> float | None:
+    if not path.exists():
+        return None
+    try:
+        with open(path) as f:
+            data = json.load(f)
+            if not isinstance(data, dict):
+                raise ValueError("Not a dict")
+            if not isinstance(data["budget"], (int, float)):
+                raise ValueError("budget type is incorrect")
+            return  data["budget"]                
+    except (json.JSONDecodeError, ValueError, TypeError, KeyError):
+        stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+        backup = path.with_name(f"{path.stem}-{stamp}.json.bak")
+        path.replace(backup)
+        raise CorruptFileError(backup)
+    
 
 
 
