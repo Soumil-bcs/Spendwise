@@ -78,3 +78,16 @@ def test_wrong_value_type(tmp_path):
     with pytest.raises(CorruptFileError):
         load_budget(p)
 
+def test_budget_is_zero(tmp_path):
+    p = tmp_path / "budget.json"
+    budget = {"budget": 0}
+    p.write_text(json.dumps(budget))
+    with pytest.raises(CorruptFileError):
+        load_budget(p)
+
+def test_budget_is_negative(tmp_path):
+    p = tmp_path / "budget.json"
+    budget = {"budget": -50}
+    p.write_text(json.dumps(budget))
+    with pytest.raises(CorruptFileError):
+        load_budget(p)

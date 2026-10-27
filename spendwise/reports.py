@@ -44,7 +44,12 @@ def deletion(expense_id: int, expenses: list[Expense]) -> list[Expense]:
         raise ValueError
     return updated_expenses
 
- 
+def budget_used_percent(spent: float, budget: float) -> float:
+    if budget <= 0:
+        raise ValueError("Budget cannot be less than or equal to zero!")
+    percentage = (spent/budget) * 100
+    return percentage
+
 
     
         

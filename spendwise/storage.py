@@ -46,6 +46,8 @@ def load_budget(path: Path = Path("budget.json")) -> float | None:
                 raise ValueError("Not a dict")
             if not isinstance(data["budget"], (int, float)):
                 raise ValueError("budget type is incorrect")
+            if data["budget"] <= 0:
+                raise ValueError("budget cannot be zero or negative")
             return  data["budget"]                
     except (json.JSONDecodeError, ValueError, TypeError, KeyError):
         stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")

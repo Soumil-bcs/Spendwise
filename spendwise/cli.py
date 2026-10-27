@@ -2,13 +2,10 @@ import argparse
 from pathlib import Path
 from spendwise.storage import load_expenses, save_expenses, save_budget, load_budget, CorruptFileError
 from spendwise.models import Expense
-from spendwise.reports import filter_expenses, next_id, total_by_category, total_for_month, deletion
+from spendwise.reports import filter_expenses, next_id, total_by_category, total_for_month, deletion, budget_used_percent
 from math import isnan, isinf
 import datetime
 import sys
-
-
-
 
 
 def print_table(expenses: list[Expense]) -> None:
@@ -21,34 +18,6 @@ def print_table(expenses: list[Expense]) -> None:
         for exp in expenses:
             print(f"{exp.id:<5} {exp.date:<13} {exp.amount:<8.2f} {exp.category:<12} {exp.note:<20}")
         print("-" * 55)
-
-
-
-def add_amount() -> float:
-    while True:
-        try:
-            amount = float(input("Enter amount cost: "))
-            if amount <= 0:
-                print("You must enter a positive value")
-                continue
-            elif isnan(amount) or isinf(amount):
-                print("Amount cannot be NaN or inf")
-                continue
-            else:
-                return amount
-        except ValueError:
-            print("Please input a numerical amount")
-
-
-
-
-def add_category() -> str:
-    while True:   
-        category = input("Enter the category: ").strip()
-        if not category:
-            print("Please don't leave this blank")
-        else:
-            return category
 
 def amount_arg(value) -> float:
     try:
@@ -105,6 +74,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main() -> None:
     path = Path("expenses.json")
+    budget_path = Path("budget.json")
     parser = build_parser()
     args = parser.parse_args()
     try:
@@ -113,7 +83,8 @@ def main() -> None:
         print("Your save file has been corrupted, converting it into backup located at", e.args[0]) 
         print("A new file with the same name will be created for storage")
         expenses = []
-    
+
+  
     if args.command == 'list':
         shown = filter_expenses(expenses, args.category, args.month)
         return print_table(shown)
@@ -129,18 +100,54 @@ def main() -> None:
         expenses.append(new_expense)
         save_expenses(expenses, path)
         print(f"Added expense #{new_expense.id}: ${new_expense.amount:.2f} ({new_expense.category}) on {new_expense.date}")
+        try:
+            budget = load_budget(budget_path)
+        except CorruptFileError as e:
+            print("Your budget file is corrupted, a backup is at", e.args[0], file=sys.stderr)
+            budget = None
+        
+        month = datetime.date.today().strftime("%Y-%m")
+        month_total = total_for_month(expenses, month)
+        
+        if budget is not None:
+            used = budget_used_percent(month_total, budget)                 
+            if 100 > used >= 80:
+                print("Warning! Your budget has exceeded 80%!")
+            elif used >= 100:
+                print("Alert! You have reached your budget limit!")
         return
 
-    if args.command == 'summary':    
+    if args.command == 'summary':
         month = args.month
         month_exp = filter_expenses(expenses, month=month)
         if not month_exp:
             print("There are no logs for this month.")
             return
-        for category, total in total_by_category(month_exp).items():
-            print(f"{category:<12} ${total:>8.2f}")
-        print(f"{'Total':<12} ${total_for_month(month_exp, month):>8.2f}")
+
+        month_total = total_for_month(month_exp, month)
+        total_line = f"{'Total':<12} ${month_total:>8.2f}"
+
+        try:
+            budget = load_budget(budget_path)
+        except CorruptFileError as e:
+            print("Your budget file is corrupted, a backup is at", e.args[0], file=sys.stderr)
+            budget = None
+
+        warning = ""
+        if budget is not None:
+            used = budget_used_percent(month_total, budget)              
+            total_line += f" (budget ${budget:.2f}, {used:.0f}% used)"  
+            if 100 > used >= 80:
+                warning = "Warning! Your budget has exceeded 80%!"
+            elif used >= 100:
+                warning = "Alert! You have reached your budget limit!"
+
+        print(total_line)
+        if warning:
+            print(warning)
         return
+
+        
 
     if args.command == 'delete':
         deletion_id = args.id
@@ -157,40 +164,12 @@ def main() -> None:
     if args.command == 'budget':
         amount = args.amount
         save_budget(amount)
-        print(f"Monthly budget set to ${amount}")
+        print(f"Monthly budget set to ${amount:.2f}")
         return
 
          
         
         
-
-    
-    while True:
-        print("1) Add expense  2) Show list  3) Quit")
-        choice = input("> ")
-        
-        if choice == "1":
-            new_expense = Expense(
-                id = next_id(expenses),
-                date = datetime.date.today().isoformat(),
-                amount = add_amount(),
-                category = add_category(),
-                note = input("Any special notes?: ")
-            )
-            
-            expenses.append(new_expense)
-            save_expenses(expenses, path)
-        
-        elif choice == "2":
-            print_table(expenses)
-        
-        elif choice == "3":
-            break
-        
-        else:
-            print("Please pick 1, 2, or 3")
-    
-    
         
         
 

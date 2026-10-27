@@ -1,4 +1,4 @@
-from spendwise.reports import total_for_month, total_by_category, average_per_day, filter_expenses, next_id, deletion
+from spendwise.reports import total_for_month, total_by_category, average_per_day, filter_expenses, next_id, deletion, budget_used_percent
 from spendwise.models import Expense
 import pytest
 
@@ -110,3 +110,23 @@ def test_delete_emptylist():
 
 def test_delete_single_id():
     assert deletion(1,[Expense(1, "2026-10-01", 5.0, "food", "")]) == []
+
+def test_correct_budget_percent():
+    spent = 74
+    budget = 400
+    assert budget_used_percent(spent, budget) == pytest.approx((74/400)*100)
+
+def test_no_budget_spent():
+    spent = 0
+    budget = 400
+    assert budget_used_percent(spent, budget) == 0.0
+
+def test_full_budget_spent():
+    spent = 400
+    budget = 400
+    assert budget_used_percent(spent, budget) == 100.0
+
+def test_overbudget():
+    spent = 500
+    budget = 400
+    assert budget_used_percent(spent, budget) == pytest.approx((500/400)*100)
