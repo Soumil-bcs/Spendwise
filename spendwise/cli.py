@@ -2,9 +2,10 @@ import argparse
 from pathlib import Path
 from spendwise.storage import load_expenses, save_expenses, CorruptFileError
 from spendwise.models import Expense
-from spendwise.reports import filter_expenses, next_id, total_by_category, total_for_month
+from spendwise.reports import filter_expenses, next_id, total_by_category, total_for_month, deletion
 from math import isnan, isinf
 import datetime
+import sys
 
 
 
@@ -73,7 +74,15 @@ def month_arg(value: str) -> str:
         raise argparse.ArgumentTypeError("Please enter a valid date!")
     return str(value)
 
-
+def id_arg(value) -> int:
+    try:
+        value = int(value)
+        if value <= 0:
+            raise argparse.ArgumentTypeError("Please enter a positive id!")
+        return value
+    except ValueError:
+        raise argparse.ArgumentTypeError("Please enter an id!")
+    
 def build_parser() -> argparse.ArgumentParser:
         parser = argparse.ArgumentParser(prog='spendwise')
         sub = parser.add_subparsers(dest="command", required=True)
@@ -87,6 +96,8 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--month", type=month_arg)
         s = sub.add_parser("summary", help="summarise budget spent for the month given")
         s.add_argument("--month", default=datetime.date.today().strftime('%Y-%m'), type=month_arg)
+        d = sub.add_parser("delete", help="delete an expense")
+        d.add_argument("id", type= id_arg)
         return parser   
 
 
@@ -128,6 +139,19 @@ def main() -> None:
             print(f"{category:<12} ${total:>8.2f}")
         print(f"{'Total':<12} ${total_for_month(month_exp, month):>8.2f}")
         return
+
+    if args.command == 'delete':
+        deletion_id = args.id
+        try:
+            expenses = deletion(deletion_id, expenses)
+            save_expenses(expenses, path)
+            print("Expense has been successfully deleted")
+            return
+        except ValueError:
+            print("A ValueError has been raised. No such id exists or expenses list is empty", file=sys.stderr)
+            sys.exit(1)
+
+
         
          
         

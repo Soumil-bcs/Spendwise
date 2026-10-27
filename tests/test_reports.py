@@ -1,4 +1,4 @@
-from spendwise.reports import total_for_month, total_by_category, average_per_day, filter_expenses, next_id
+from spendwise.reports import total_for_month, total_by_category, average_per_day, filter_expenses, next_id, deletion
 from spendwise.models import Expense
 import pytest
 
@@ -89,3 +89,24 @@ def test_next_id_until_three_no_two():
     assert next_id([
     Expense(1, "2026-10-01", 5.0, "food", ""),
     Expense(3, "2026-10-03", 7.0, "food", ""),]) == 4
+
+def test_delete_existing_id():
+    assert deletion(2, [
+    Expense(1, "2026-10-01", 5.0, "food", ""),
+    Expense(2, "2026-10-02", 6.0, "food", ""),
+    Expense(3, "2026-10-03", 7.0, "food", ""),]) == [
+    Expense(1, "2026-10-01", 5.0, "food", ""),
+    Expense(3, "2026-10-03", 7.0, "food", ""),]
+
+def test_delete_nonexisting_id():
+    with pytest.raises(ValueError):
+        deletion(2, [
+    Expense(1, "2026-10-01", 5.0, "food", ""),
+    Expense(3, "2026-10-03", 7.0, "food", ""),])
+
+def test_delete_emptylist():
+    with pytest.raises(ValueError):
+        deletion(2, [])
+
+def test_delete_single_id():
+    assert deletion(1,[Expense(1, "2026-10-01", 5.0, "food", "")]) == []
