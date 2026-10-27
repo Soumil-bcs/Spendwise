@@ -2,5 +2,6 @@
 __pycache__/
 *.pyc
 expenses.json
+budget.json
 .DS_Store
 *.bak

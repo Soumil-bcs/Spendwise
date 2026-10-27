@@ -43,10 +43,10 @@ Rule: you write the code. Ask for hints and reviews, not solutions.
 - [x] 10+ tests passing
 
 ## Milestone 5: argparse CLI
-- [ ] Subcommands: `add`, `list`, `summary`, `delete`, `budget`
-- [ ] Filters: `--category`, `--month`
-- [ ] 80% budget warning
-- [ ] Non-zero exit code on errors
+- [x] Subcommands: `add`, `list`, `summary`, `delete`, `budget`
+- [x] Filters: `--category`, `--month`
+- [x] 80% budget warning
+- [x] Non-zero exit code on errors
 
 ## Milestone 6: Polish
 - [ ] `pyproject.toml` with a `spendwise` command
