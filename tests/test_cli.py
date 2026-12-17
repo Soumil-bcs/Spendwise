@@ -1,17 +1,24 @@
-from spendwise.cli import month_arg, amount_arg, category_arg, id_arg, main
-import pytest
 import argparse
 from pathlib import Path
+
+import pytest
+
+from spendwise.cli import amount_arg, category_arg, id_arg, main, month_arg
+
+
 def test_month_return():
     assert month_arg("2026-10") == "2026-10"
+
 
 def test_invalid_month_return():
     with pytest.raises(argparse.ArgumentTypeError):
         month_arg("abc")
 
+
 def test_nonexistent_month():
     with pytest.raises(argparse.ArgumentTypeError):
         month_arg("2026-13")
+
 
 def test_amount_valid():
     assert amount_arg("12.5") == 12.5
@@ -42,14 +49,16 @@ def test_id_rejects_bad_values(bad):
     with pytest.raises(argparse.ArgumentTypeError):
         id_arg(bad)
 
+
 @pytest.fixture
 def fake_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     return tmp_path
 
+
 # tests/test_cli.py
 from pathlib import Path
-from spendwise.cli import main
+
 
 def test_main_creates_app_dir_in_home(fake_home: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr("sys.argv", ["spendwise", "--help"])
