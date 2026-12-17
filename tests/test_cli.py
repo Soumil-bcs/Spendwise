@@ -71,7 +71,9 @@ def test_main_creates_app_dir_in_home(fake_home: Path, monkeypatch: pytest.Monke
     assert (fake_home / ".spendwise").is_dir()
 
 
-def test_export_success(fake_home: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
+def test_export_success(
+    fake_home: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+):
     monkeypatch.setattr(sys, "argv", ["prog", "add", "5", "food", "buy milk"])
     main()
 
