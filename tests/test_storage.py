@@ -1,3 +1,4 @@
+import csv
 import json
 from pathlib import Path
 
@@ -6,6 +7,7 @@ import pytest
 from spendwise.models import Expense
 from spendwise.storage import (
     CorruptFileError,
+    export_csv,
     load_budget,
     load_expenses,
     make_app_dir,
@@ -163,3 +165,37 @@ def test_raises_on_permission_error(fake_home: Path, monkeypatch: pytest.MonkeyP
 
     with pytest.raises(PermissionError):
         make_app_dir()
+
+
+def test_export_csv_writes_header_and_rows(tmp_path):
+    p = tmp_path / "out.csv"
+    expenses = [Expense(1, "2026-10-08", 15.0, "food", "lunch")]
+
+    export_csv(expenses, p)
+
+    lines = p.read_text(encoding="utf-8").splitlines()
+    assert lines[0] == "id,date,amount,category,note"
+    assert lines[1] == "1,2026-10-08,15.0,food,lunch"
+
+
+def test_multiple_variable_notes(tmp_path):
+    p = tmp_path / "out.csv"
+    expenses = [Expense(1, "2026-10-08", 15.0, "food", 'bought "milk", eggs')]
+
+    export_csv(expenses, p)
+
+    assert (
+        next(csv.DictReader(p.read_text(encoding="utf-8").splitlines()))["note"]
+        == 'bought "milk", eggs'
+    )
+
+
+def test_export_empty_list(tmp_path):
+    p = tmp_path / "out.csv"
+    expenses = []
+
+    export_csv(expenses, p)
+
+    lines = p.read_text(encoding="utf-8").splitlines()
+    assert lines[0] == "id,date,amount,category,note"
+    assert len(lines) == 1

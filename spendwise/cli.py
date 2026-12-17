@@ -2,6 +2,7 @@ import argparse
 import datetime
 import sys
 from math import isinf, isnan
+from pathlib import Path
 
 from spendwise.models import Expense
 from spendwise.reports import (
@@ -13,6 +14,7 @@ from spendwise.reports import (
 )
 from spendwise.storage import (
     CorruptFileError,
+    export_csv,
     load_budget,
     load_expenses,
     make_app_dir,
@@ -91,6 +93,10 @@ def build_parser() -> argparse.ArgumentParser:
     d.add_argument("id", type=id_arg)
     b = sub.add_parser("budget", help="add a monthly budget")
     b.add_argument("amount", type=amount_arg, help="add a monthly budget")
+    e = sub.add_parser("export", help="export data")
+    e.add_argument("--csv", required=True, type=Path, metavar="FILE")
+    e.add_argument("--category")
+    e.add_argument("--month", type=month_arg)
     return parser
 
 
@@ -200,6 +206,16 @@ def main() -> None:
         amount = args.amount
         save_budget(amount)
         print(f"Monthly budget set to ${amount:.2f}")
+        return
+
+    if args.command == "export":
+        try:
+            show = filter_expenses(expenses, args.category, args.month)
+            export_csv(show, args.csv)
+            print(f"Exported {len(show)} to {args.csv}")
+        except OSError as err:
+            print(f"An error occurred!: {err}")
+            sys.exit(1)
         return
 
 

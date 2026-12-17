@@ -1,4 +1,6 @@
 import argparse
+import csv
+import sys
 from pathlib import Path
 
 import pytest
@@ -67,3 +69,52 @@ def test_main_creates_app_dir_in_home(fake_home: Path, monkeypatch: pytest.Monke
     except SystemExit:
         pass
     assert (fake_home / ".spendwise").is_dir()
+
+
+def test_export_success(fake_home: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
+    monkeypatch.setattr(sys, "argv", ["prog", "add", "5", "food", "buy milk"])
+    main()
+
+    monkeypatch.setattr(
+        sys, "argv", ["prog", "export", "--csv", str(tmp_path / "out.csv")]
+    )
+
+    main()
+
+    p = tmp_path / "out.csv"
+    assert (
+        next(csv.DictReader(p.read_text(encoding="utf-8").splitlines()))["note"]
+        == "buy milk"
+    )
+
+
+def test_export_os_error(fake_home: Path, monkeypatch: pytest.MonkeyPatch, capsys):
+    def raise_os_error(*args, **kwargs):
+        raise OSError("disk error")
+
+    monkeypatch.setattr(sys, "argv", ["prog", "export", "--csv", "out.csv"])
+    monkeypatch.setattr("spendwise.cli.export_csv", raise_os_error)
+
+    with pytest.raises(SystemExit) as exc:
+        main()
+
+    assert exc.value.code == 1
+    assert "disk error" in capsys.readouterr().out
+
+
+def test_export_filters_by_category(fake_home, monkeypatch, tmp_path):
+    p = tmp_path / "out.csv"
+
+    monkeypatch.setattr(sys, "argv", ["prog", "add", "5", "food", "lunch"])
+    main()
+    monkeypatch.setattr(sys, "argv", ["prog", "add", "3", "travel", "bus"])
+    main()
+
+    monkeypatch.setattr(
+        sys, "argv", ["prog", "export", "--csv", str(p), "--category", "food"]
+    )
+    main()
+
+    rows = list(csv.DictReader(p.read_text(encoding="utf-8").splitlines()))
+    assert len(rows) == 1
+    assert rows[0]["category"] == "food"

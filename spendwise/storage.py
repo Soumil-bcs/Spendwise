@@ -1,6 +1,7 @@
+import csv
 import datetime
 import json
-from dataclasses import asdict
+from dataclasses import asdict, fields
 from pathlib import Path
 
 from spendwise.models import Expense
@@ -26,9 +27,17 @@ def load_expenses(path: Path) -> list[Expense]:
         raise CorruptFileError(backup)
 
 
+def export_csv(expenses: list[Expense], path: Path) -> None:
+    fieldnames = [field.name for field in fields(Expense)]
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows([asdict(expense) for expense in expenses])
+
+
 def save_expenses(expenses: list[Expense], path: Path = Path("expenses.json")) -> None:
     new_list = [asdict(expense) for expense in expenses]
-    with open(path, "w") as f:
+    with open(path, "w", encoding="utf-8") as f:
         json.dump(new_list, f)
 
 
