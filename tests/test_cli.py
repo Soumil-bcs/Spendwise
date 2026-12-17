@@ -1,5 +1,7 @@
 import argparse
 import csv
+import datetime
+import json
 import sys
 from pathlib import Path
 
@@ -120,3 +122,61 @@ def test_export_filters_by_category(fake_home, monkeypatch, tmp_path):
     rows = list(csv.DictReader(p.read_text(encoding="utf-8").splitlines()))
     assert len(rows) == 1
     assert rows[0]["category"] == "food"
+
+
+def test_budget_command_saves_in_app_dir(fake_home, monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["prog", "budget", "100"])
+    main()
+
+    budget_file = fake_home / ".spendwise" / "budget.json"
+    assert budget_file.exists()
+    assert json.loads(budget_file.read_text(encoding="utf-8")) == {"budget": 100.0}
+
+
+def test_budget_command_does_not_overwrite_expenses(fake_home, monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["prog", "add", "5", "food", "lunch"])
+    main()
+    monkeypatch.setattr(sys, "argv", ["prog", "budget", "100"])
+    main()
+
+    expenses_file = fake_home / ".spendwise" / "expenses.json"
+    saved = json.loads(expenses_file.read_text(encoding="utf-8"))
+    assert len(saved) == 1
+    assert saved[0]["category"] == "food"
+
+
+def test_budget_command_does_not_write_to_current_folder(
+    fake_home, monkeypatch, tmp_path
+):
+    work = tmp_path / "work"
+    work.mkdir()
+    monkeypatch.chdir(work)
+    monkeypatch.setattr(sys, "argv", ["prog", "budget", "100"])
+    main()
+
+    assert not (work / "budget.json").exists()
+
+
+@pytest.mark.parametrize(
+    "budget, expected",
+    [
+        ("100", "20% used"),
+        ("25", "Warning! Your budget has exceeded 80%!"),
+        ("20", "Alert! You have reached your budget limit!"),
+    ],
+)
+def test_summary_uses_budget_set_by_budget_command(
+    fake_home, monkeypatch, capsys, budget, expected
+):
+    month = datetime.date.today().strftime("%Y-%m")
+
+    monkeypatch.setattr(sys, "argv", ["prog", "add", "20", "food", "lunch"])
+    main()
+    monkeypatch.setattr(sys, "argv", ["prog", "budget", budget])
+    main()
+    capsys.readouterr()
+
+    monkeypatch.setattr(sys, "argv", ["prog", "summary", "--month", month])
+    main()
+
+    assert expected in capsys.readouterr().out

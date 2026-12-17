@@ -204,7 +204,7 @@ def main() -> None:
 
     if args.command == "budget":
         amount = args.amount
-        save_budget(amount)
+        save_budget(amount, budget_path)
         print(f"Monthly budget set to ${amount:.2f}")
         return
 

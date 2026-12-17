@@ -52,7 +52,7 @@ Rule: you write the code. Ask for hints and reviews, not solutions.
 - [x] `pyproject.toml` with a `spendwise` command
 - [x] README with example output
 - [x] `ruff` clean
-- [ ] GitHub Actions: pytest + ruff
+- [x] GitHub Actions: pytest + ruff
 - [x] `export --csv`
 
 ## Milestone 7: Web API

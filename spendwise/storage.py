@@ -35,19 +35,19 @@ def export_csv(expenses: list[Expense], path: Path) -> None:
         writer.writerows([asdict(expense) for expense in expenses])
 
 
-def save_expenses(expenses: list[Expense], path: Path = Path("expenses.json")) -> None:
+def save_expenses(expenses: list[Expense], path: Path) -> None:
     new_list = [asdict(expense) for expense in expenses]
     with open(path, "w", encoding="utf-8") as f:
         json.dump(new_list, f)
 
 
-def save_budget(amount: float, path: Path = Path("budget.json")) -> None:
+def save_budget(amount: float, path: Path) -> None:
     budget = {"budget": amount}
     with open(path, "w") as f:
         json.dump(budget, f)
 
 
-def load_budget(path: Path = Path("budget.json")) -> float | None:
+def load_budget(path: Path) -> float | None:
     if not path.exists():
         return None
     try:
