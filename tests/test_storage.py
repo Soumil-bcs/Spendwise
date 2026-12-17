@@ -1,7 +1,8 @@
-from spendwise.storage import save_expenses, load_expenses, save_budget, load_budget, CorruptFileError
+from spendwise.storage import save_expenses, load_expenses, save_budget, load_budget, make_app_dir, CorruptFileError
 from spendwise.models import Expense
 import pytest
 import json
+from pathlib import Path
 
 def test_save_then_load_round_trip(tmp_path):
     p = tmp_path / "expenses.json"
@@ -91,3 +92,43 @@ def test_budget_is_negative(tmp_path):
     p.write_text(json.dumps(budget))
     with pytest.raises(CorruptFileError):
         load_budget(p)
+
+@pytest.fixture
+def fake_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+    return tmp_path
+
+def test_creates_spendwise_directory_when_missing(fake_home: Path):
+    result = make_app_dir()
+
+    expected = fake_home / ".spendwise"
+    assert isinstance(result, Path)
+    assert result == expected
+    assert result.is_dir()
+
+def test_succeeds_when_directory_already_exists(fake_home: Path):
+    existing_dir = fake_home / ".spendwise"
+    existing_dir.mkdir()
+    db_file = existing_dir / "expenses.db"
+    db_file.write_text("existing data")
+
+    result = make_app_dir()
+
+    assert result == existing_dir
+    assert db_file.read_text() == "existing data"
+
+def test_raises_if_spendwise_path_is_a_file(fake_home: Path):
+    blocking_file = fake_home / ".spendwise"
+    blocking_file.write_text("not a folder")
+
+    with pytest.raises(FileExistsError):
+        make_app_dir()
+
+def test_raises_on_permission_error(fake_home: Path, monkeypatch: pytest.MonkeyPatch):
+    def fail_mkdir(self, *args, **kwargs):
+        raise PermissionError("Permission denied")
+
+    monkeypatch.setattr(Path, "mkdir", fail_mkdir)
+
+    with pytest.raises(PermissionError):
+        make_app_dir()

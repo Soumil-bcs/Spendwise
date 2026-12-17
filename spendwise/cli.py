@@ -1,6 +1,6 @@
 import argparse
 from pathlib import Path
-from spendwise.storage import load_expenses, save_expenses, save_budget, load_budget, CorruptFileError
+from spendwise.storage import load_expenses, save_expenses, save_budget, load_budget, make_app_dir, CorruptFileError
 from spendwise.models import Expense
 from spendwise.reports import filter_expenses, next_id, total_by_category, total_for_month, deletion, budget_used_percent
 from math import isnan, isinf
@@ -73,8 +73,9 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main() -> None:
-    path = Path("expenses.json")
-    budget_path = Path("budget.json")
+    make = make_app_dir()
+    path = make / "expenses.json"
+    budget_path = make / "budget.json"
     parser = build_parser()
     args = parser.parse_args()
     try:

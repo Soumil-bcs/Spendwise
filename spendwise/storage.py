@@ -55,6 +55,10 @@ def load_budget(path: Path = Path("budget.json")) -> float | None:
         path.replace(backup)
         raise CorruptFileError(backup)
     
+def make_app_dir() -> Path:
+    app_dir = Path.home() / ".spendwise"
+    app_dir.mkdir(parents=True, exist_ok=True)
+    return app_dir
 
 
 
