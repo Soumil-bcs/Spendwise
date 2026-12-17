@@ -27,3 +27,9 @@ exclude = [".git", ".venv", "dist", "build"]
 [tool.ruff.format]
 quote-style = "double"
 indent-style = "space"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>8.0",
+    "ruff",
+]

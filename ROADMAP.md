@@ -49,11 +49,11 @@ Rule: you write the code. Ask for hints and reviews, not solutions.
 - [x] Non-zero exit code on errors
 
 ## Milestone 6: Polish
-- [ ] `pyproject.toml` with a `spendwise` command
-- [ ] README with example output
-- [ ] `ruff` clean
+- [x] `pyproject.toml` with a `spendwise` command
+- [x] README with example output
+- [x] `ruff` clean
 - [ ] GitHub Actions: pytest + ruff
-- [ ] `export --csv`
+- [x] `export --csv`
 
 ## Milestone 7: Web API
 - [ ] SQLite storage (only `storage.py` changes)
