@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools >= 77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spendwise"
+version = "0.1.0"
+description = "A budget managing app"
+readme = "readme.md"
+requires-python = ">=3.10"
+authors = [
+  { name = "Soumil Mathur", email = "soumilmathur68@gmail.com" },
+]
+
+[project.scripts]
+spendwise = "spendwise.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["spendwise*"]  
+
+[tool.ruff]
+line-length = 88
+target-version = "py310"
+exclude = [".git", ".venv", "dist", "build"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>8.0",
+    "ruff",
+]
