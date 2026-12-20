@@ -56,7 +56,19 @@ Rule: you write the code. Ask for hints and reviews, not solutions.
 - [x] `export --csv`
 
 ## Milestone 7: Web API
-- [ ] SQLite storage (only `storage.py` changes)
+
+### Design decisions (SQLite)
+| Question | Decision |
+|---|---|
+| Database file | `spendwise.db` in `~/.spendwise/`, next to the JSON files |
+| Who assigns ids | The database (`INTEGER PRIMARY KEY AUTOINCREMENT`), not `next_id()` |
+| API shape | New row-level functions: `add_expense`, `get_expenses`, `delete_expense`, `set_budget`, `get_budget` |
+| Old JSON functions | Stay until the CLI switches over in the last step |
+| Money | Integer cents in the database; floats outside `storage.py` (use `round`, not `int`) |
+| Existing JSON data | Not migrated; old JSON files are ignored |
+| Corrupt database | Same as JSON: rename to `.bak`, raise `CorruptFileError` (close the connection first) |
+
+- [x] SQLite storage (only `storage.py` changes)
 - [ ] FastAPI endpoints + Pydantic validation
 - [ ] `TestClient` tests
 - [ ] CLI and API share one database
