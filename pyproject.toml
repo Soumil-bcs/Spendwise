@@ -11,6 +11,10 @@ requires-python = ">=3.10"
 authors = [
   { name = "Soumil Mathur", email = "soumilmathur68@gmail.com" },
 ]
+dependencies = [
+  "fastapi",
+  "uvicorn",
+]
 
 [project.scripts]
 spendwise = "spendwise.cli:main"
@@ -32,4 +36,5 @@ indent-style = "space"
 dev = [
     "pytest>8.0",
     "ruff",
+    "httpx2",
 ]

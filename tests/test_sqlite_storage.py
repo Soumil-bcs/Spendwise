@@ -1,20 +1,7 @@
-"""Tests for the SQLite storage functions (Milestone 7, Step 1).
-
-How to read this file
----------------------
-Most tests are complete: read them to learn the pattern.
-The important ones have ONE line left blank, written like this:
-
-    assert something == ...  # TODO: what should it be?
-
-`...` is Python's Ellipsis. It makes the test fail loudly until you replace it
-with the real expected value. Work out what the value should be, type it in,
-and run the test.
+"""Tests for the SQLite storage functions.
 
 Run only this file:   python -m pytest tests/test_sqlite_storage.py -q
 Run one test:         python -m pytest tests/test_sqlite_storage.py -k cents -q
-
-Pattern for every test: Arrange (set up), Act (call the function), Assert.
 """
 
 import sqlite3
