@@ -42,7 +42,7 @@ my effort on how it is built.
 | Quality checks | `ruff` linting and formatting, GitHub Actions on every pull request |
 | Packaging | `pyproject.toml`, installs a `spendwise` command |
 | Size | About 580 lines of application code and 1,100 lines of tests |
-| Timeline | October to December 2026, 51 commits, 9 merged pull requests, 7 milestones |
+| Timeline | October to December 2026, 7 milestones, each merged through pull requests |
 
 ## Try it
 
@@ -275,3 +275,7 @@ ROADMAP.md     the plan, the milestones, and my design decisions
 
 Your data lives in `~/.spendwise/spendwise.db` (on Windows,
 `C:\Users\<you>\.spendwise\`).
+
+## License
+
+Released under the [MIT License](LICENSE).

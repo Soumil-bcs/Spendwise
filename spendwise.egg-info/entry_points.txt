@@ -1,0 +1,2 @@
+[console_scripts]
+spendwise = spendwise.cli:main
