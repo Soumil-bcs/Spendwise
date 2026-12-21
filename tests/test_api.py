@@ -1,14 +1,4 @@
-"""API tests (Milestone 7, Step 2). No server is started: TestClient calls the
-app in-process, like a fast fake browser.
-
-How to read this file
----------------------
-Most tests are complete: read them to learn the pattern.
-The important ones have ONE line left blank, written like this:
-
-    assert response.status_code == ...  # TODO: which HTTP status code?
-
-`...` makes the test fail until you type the real value.
+"""API tests. No server is started: TestClient calls the app in-process.
 
 Run:   python -m pytest tests/test_api.py -q
 One:   python -m pytest tests/test_api.py -k budget -q

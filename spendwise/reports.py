@@ -39,20 +39,6 @@ def filter_expenses(
     return result
 
 
-def next_id(expenses: list[Expense]) -> int:
-    highest = max((expense.id for expense in expenses), default=0) + 1
-    return highest
-
-
-def deletion(expense_id: int, expenses: list[Expense]) -> list[Expense]:
-    if len(expenses) == 0:
-        raise ValueError
-    updated_expenses = [expense for expense in expenses if expense_id != expense.id]
-    if len(updated_expenses) == len(expenses):
-        raise ValueError
-    return updated_expenses
-
-
 def budget_used_percent(spent: float, budget: float) -> float:
     if budget <= 0:
         raise ValueError("Budget cannot be less than or equal to zero!")

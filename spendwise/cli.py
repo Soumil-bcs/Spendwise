@@ -7,19 +7,18 @@ from pathlib import Path
 from spendwise.models import Expense
 from spendwise.reports import (
     budget_used_percent,
-    deletion,
     filter_expenses,
-    next_id,
     total_for_month,
 )
 from spendwise.storage import (
     CorruptFileError,
+    add_expense,
+    default_db_path,
+    delete_expense,
     export_csv,
-    load_budget,
-    load_expenses,
-    make_app_dir,
-    save_budget,
-    save_expenses,
+    get_budget,
+    get_expenses,
+    set_budget,
 )
 
 
@@ -101,17 +100,16 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main() -> None:
-    make = make_app_dir()
-    path = make / "expenses.json"
-    budget_path = make / "budget.json"
+    db = default_db_path()
     parser = build_parser()
     args = parser.parse_args()
     try:
-        expenses = load_expenses(path)
+        expenses = get_expenses(db)
     except CorruptFileError as e:
         print(
-            "Your save file has been corrupted, converting it into backup located at",
+            "The database has been corrupted, converting it into backup located at",
             e.args[0],
+            file=sys.stderr,
         )
         print("A new file with the same name will be created for storage")
         expenses = []
@@ -121,30 +119,20 @@ def main() -> None:
         return print_table(shown)
 
     if args.command == "add":
-        new_expense = Expense(
-            id=next_id(expenses),
+        new_expense = add_expense(
+            db,
             date=datetime.date.today().isoformat(),
             amount=args.amount,
             category=args.category,
             note=args.note,
         )
-        expenses.append(new_expense)
-        save_expenses(expenses, path)
         print(
             f"Added expense #{new_expense.id}: ${new_expense.amount:.2f} ({new_expense.category}) on {new_expense.date}"
         )
-        try:
-            budget = load_budget(budget_path)
-        except CorruptFileError as e:
-            print(
-                "Your budget file is corrupted, a backup is at",
-                e.args[0],
-                file=sys.stderr,
-            )
-            budget = None
+        budget = get_budget(db)
 
         month = datetime.date.today().strftime("%Y-%m")
-        month_total = total_for_month(expenses, month)
+        month_total = total_for_month(get_expenses(db), month)
 
         if budget is not None:
             used = budget_used_percent(month_total, budget)
@@ -164,15 +152,7 @@ def main() -> None:
         month_total = total_for_month(month_exp, month)
         total_line = f"{'Total':<12} ${month_total:>8.2f}"
 
-        try:
-            budget = load_budget(budget_path)
-        except CorruptFileError as e:
-            print(
-                "Your budget file is corrupted, a backup is at",
-                e.args[0],
-                file=sys.stderr,
-            )
-            budget = None
+        budget = get_budget(db)
 
         warning = ""
         if budget is not None:
@@ -189,10 +169,8 @@ def main() -> None:
         return
 
     if args.command == "delete":
-        deletion_id = args.id
         try:
-            expenses = deletion(deletion_id, expenses)
-            save_expenses(expenses, path)
+            delete_expense(db, args.id)
             print("Expense has been successfully deleted")
             return
         except ValueError:
@@ -204,7 +182,7 @@ def main() -> None:
 
     if args.command == "budget":
         amount = args.amount
-        save_budget(amount, budget_path)
+        set_budget(db, amount)
         print(f"Monthly budget set to ${amount:.2f}")
         return
 

@@ -68,7 +68,16 @@ Rule: you write the code. Ask for hints and reviews, not solutions.
 | Existing JSON data | Not migrated; old JSON files are ignored |
 | Corrupt database | Same as JSON: rename to `.bak`, raise `CorruptFileError` (close the connection first) |
 
+### Design decisions (CLI migration)
+| Question | Decision |
+|---|---|
+| One database path | `storage.default_db_path()`; the API's `get_db_path` calls it too |
+| CLI commands | `add`, `list`, `delete`, `budget`, `summary`, `export` all use the SQLite functions |
+| Ids | `add_expense` returns the new id; the CLI no longer calls `next_id()` |
+| Corrupt database | Message on stderr naming the backup, continue with an empty list; the next call starts a fresh database |
+| Old JSON code | Removed after the switch: JSON functions, `next_id`, `deletion`, and their tests |
+
 - [x] SQLite storage (only `storage.py` changes)
-- [ ] FastAPI endpoints + Pydantic validation
-- [ ] `TestClient` tests
-- [ ] CLI and API share one database
+- [x] FastAPI endpoints + Pydantic validation
+- [x] `TestClient` tests
+- [x] CLI and API share one database
