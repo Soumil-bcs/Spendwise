@@ -5,6 +5,7 @@ expenses.json
 budget.json
 .DS_Store
 *.bak
-*.egg-info/*.db
+*.egg-info/
+*.db
 .pytest_cache/
 .ruff_cache/
