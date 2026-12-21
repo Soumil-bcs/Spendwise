@@ -1,6 +1,5 @@
 import csv
 import datetime
-import json
 import sqlite3
 from contextlib import closing
 from dataclasses import asdict, fields
@@ -13,22 +12,6 @@ class CorruptFileError(Exception):
     pass
 
 
-def load_expenses(path: Path) -> list[Expense]:
-    if not path.exists():
-        return []
-    try:
-        with open(path) as f:
-            data = json.load(f)
-            if not isinstance(data, list):
-                raise TypeError("Not a list")
-            return [Expense(**item) for item in data]
-    except (json.JSONDecodeError, TypeError):
-        stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-        backup = path.with_name(f"{path.stem}-{stamp}.json.bak")
-        path.replace(backup)
-        raise CorruptFileError(backup)
-
-
 def export_csv(expenses: list[Expense], path: Path) -> None:
     fieldnames = [field.name for field in fields(Expense)]
     with open(path, "w", newline="", encoding="utf-8") as f:
@@ -37,48 +20,11 @@ def export_csv(expenses: list[Expense], path: Path) -> None:
         writer.writerows([asdict(expense) for expense in expenses])
 
 
-def save_expenses(expenses: list[Expense], path: Path) -> None:
-    new_list = [asdict(expense) for expense in expenses]
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(new_list, f)
-
-
-def save_budget(amount: float, path: Path) -> None:
-    budget = {"budget": amount}
-    with open(path, "w") as f:
-        json.dump(budget, f)
-
-
-def load_budget(path: Path) -> float | None:
-    if not path.exists():
-        return None
-    try:
-        with open(path) as f:
-            data = json.load(f)
-            if not isinstance(data, dict):
-                raise TypeError("Not a dict")
-            if not isinstance(data["budget"], (int, float)):
-                raise TypeError("budget type is incorrect")
-            if data["budget"] <= 0:
-                raise ValueError("budget cannot be zero or negative")
-            return data["budget"]
-    except (json.JSONDecodeError, ValueError, TypeError, KeyError):
-        stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-        backup = path.with_name(f"{path.stem}-{stamp}.json.bak")
-        path.replace(backup)
-        raise CorruptFileError(backup)
-
-
 def make_app_dir() -> Path:
     app_dir = Path.home() / ".spendwise"
     app_dir.mkdir(parents=True, exist_ok=True)
     return app_dir
 
-
-# ---------------------------------------------------------------------------
-# SQLite storage (Milestone 7)
-# The old JSON functions above stay until the CLI switches over (Step 4).
-# ---------------------------------------------------------------------------
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS expenses (
@@ -97,11 +43,16 @@ CREATE TABLE IF NOT EXISTS budget (
 _EXPENSE_COLUMNS = "id, date, amount_cents, category, note"
 
 
+def default_db_path() -> Path:
+    """The one database file shared by the CLI and the API."""
+    return make_app_dir() / "spendwise.db"
+
+
 def _connect(path: Path) -> sqlite3.Connection:
     """Open the database and create the tables on first use.
 
     A damaged file is renamed to a timestamped .bak and CorruptFileError is
-    raised, like load_expenses does for JSON. The next call starts fresh.
+    raised. The next call starts a fresh database.
     """
     conn = sqlite3.connect(path)
     try:

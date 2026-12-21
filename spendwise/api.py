@@ -26,10 +26,10 @@ from pydantic import BaseModel, Field, StringConstraints
 from spendwise.reports import budget_used_percent, filter_expenses, total_for_month
 from spendwise.storage import (
     add_expense,
+    default_db_path,
     delete_expense,
     get_budget,
     get_expenses,
-    make_app_dir,
     set_budget,
 )
 
@@ -42,7 +42,7 @@ DATE_PATTERN = r"^\d{4}-\d{2}-\d{2}$"
 # The database path is a dependency so tests can swap in a temporary file with
 # app.dependency_overrides and never touch the real ~/.spendwise folder.
 def get_db_path() -> Path:
-    return make_app_dir() / "spendwise.db"
+    return default_db_path()
 
 
 DbPath = Annotated[Path, Depends(get_db_path)]
