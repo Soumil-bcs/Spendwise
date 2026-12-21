@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+
+[dev]
+pytest>8.0
+ruff
+httpx2

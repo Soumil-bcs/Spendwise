@@ -7,6 +7,8 @@ name = "spendwise"
 version = "0.1.0"
 description = "A budget managing app"
 readme = "readme.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [
   { name = "Soumil Mathur", email = "soumilmathur68@gmail.com" },
